@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(#{auth.complete.title})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main id="main-content" class="site-main auth-main">
+  <section class="auth-panel">
+    <p class="eyebrow">KeiroGrid / Аккаунт</p>
+    <h1 th:text="#{auth.complete.title}"></h1>
+    <p th:if="${!valid}" role="status" th:text="#{auth.error.token}"></p>
+    <p th:if="${error != null && valid}" role="alert" class="form-error" th:text="#{${error}}"></p>
+    <form th:if="${valid}" th:action="@{'/auth/' + ${kind} + '/complete'}" method="post" class="auth-form">
+      <input type="hidden" name="token" th:value="${token}">
+      <th:block th:if="${kind == 'register'}">
+        <label for="name" th:text="#{auth.name}"></label>
+        <input id="name" name="name" autocomplete="nickname" minlength="2" maxlength="100" required>
+      </th:block>
+      <label for="password" th:text="#{auth.password.new}"></label>
+      <input id="password" type="password" name="password" autocomplete="new-password" maxlength="256" aria-describedby="password-help" required>
+      <p id="password-help" class="action-note" th:text="#{auth.passwordHelp}"></p>
+      <label for="password-confirmation" th:text="#{auth.password.confirm}"></label>
+      <input id="password-confirmation" type="password" name="passwordConfirmation" autocomplete="new-password" maxlength="256" required>
+      <label th:if="${kind == 'register'}" class="checkbox-label">
+        <input type="checkbox" name="terms" value="true" required>
+        <span><span th:text="#{auth.terms}"></span> <a th:href="@{/terms}" target="_blank" rel="noopener" th:text="#{nav.terms}"></a></span>
+      </label>
+      <button class="button" type="submit" th:text="#{auth.complete.submit}"></button>
+    </form>
+    <a th:href="@{'/auth/' + ${kind}}" th:text="#{auth.requestAgain}"></a>
+  </section>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

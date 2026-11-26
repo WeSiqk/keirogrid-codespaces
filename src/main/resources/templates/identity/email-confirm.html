@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(#{email.change.confirm.title})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main id="main-content" class="site-main auth-main"><section class="auth-panel">
+  <h1 th:text="#{email.change.confirm.title}"></h1>
+  <th:block th:if="${confirmed}">
+    <p th:text="${completed} ? #{email.change.completed} : #{email.change.side}"></p>
+    <a th:href="@{/auth/login}" th:text="#{auth.title.login}"></a>
+  </th:block>
+  <th:block th:if="${confirmed == null}">
+    <p th:if="${!valid}" th:text="#{auth.error.token}"></p>
+    <form th:if="${valid}" th:action="@{${path}}" method="post" class="auth-form">
+      <input type="hidden" name="token" th:value="${token}">
+      <p th:text="#{email.change.confirm.help}"></p>
+      <p class="mono" th:text="${target}"></p>
+      <button class="button" type="submit" th:text="#{email.change.confirm.submit}"></button>
+    </form>
+  </th:block>
+</section></main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body></html>

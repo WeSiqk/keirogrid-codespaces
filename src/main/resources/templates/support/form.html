@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Новое обращение')}"></head>
+<body><header th:replace="~{fragments/layout :: header}"></header>
+<main id="main-content" class="site-main auth-main"><section class="auth-panel support-panel">
+  <nav th:replace="~{fragments/layout :: portalNav}"></nav>
+  <p class="eyebrow">Мы на связи</p><h1>Написать в поддержку</h1>
+  <p class="workspace-description">Опишите, что произошло и какой результат вы ожидали. Чем больше деталей, тем проще нам помочь.</p>
+  <p th:if="${error}" th:text="${error}" class="form-error" role="alert"></p>
+  <form th:action="@{/app/support}" method="post" class="auth-form support-compose">
+    <label for="category">Категория</label><select id="category" name="category" required>
+      <option th:each="item : ${categories}" th:value="${item.name()}" th:text="${item.label}" th:selected="${category == item.name()}"></option>
+    </select>
+    <label for="subject">Тема обращения</label><input id="subject" name="subject" th:value="${subject}" minlength="3" maxlength="120" placeholder="Коротко о вашей ситуации" required>
+    <label for="body">Описание</label><textarea id="body" name="body" th:text="${body}" rows="7" minlength="10" maxlength="4000" placeholder="Что случилось, когда и на какой странице?" required></textarea>
+    <p class="support-privacy">Не отправляйте пароли, ключи, коды MFA или данные банковских карт.</p>
+    <div class="invoice-actions"><button type="submit" class="button">Отправить обращение <span aria-hidden="true"></span></button><a th:href="@{/app/support}">Отмена</a></div>
+  </form>
+</section></main><footer th:replace="~{fragments/layout :: footer}"></footer></body></html>

@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(#{'auth.title.' + ${kind}})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main id="main-content" class="site-main auth-main">
+  <section class="auth-panel">
+    <p class="eyebrow">KeiroGrid / Аккаунт</p>
+    <h1 th:text="#{'auth.title.' + ${kind}}"></h1>
+    <p th:if="${notice != null}" role="status" class="form-notice" th:text="#{${notice}}"></p>
+    <p th:if="${param.completed != null}" role="status" class="form-notice" th:text="#{auth.notice.completed}"></p>
+    <p th:if="${error != null}" role="alert" class="form-error" th:text="#{${error}}"></p>
+    <form th:action="@{'/auth/' + ${kind}}" method="post" class="auth-form">
+      <label for="email" th:text="#{auth.email}"></label>
+      <input id="email" type="email" name="email" autocomplete="email" maxlength="254" required autofocus>
+      <th:block th:if="${kind == 'login'}">
+        <label for="password" th:text="#{auth.password}"></label>
+        <input id="password" type="password" name="password" autocomplete="current-password" maxlength="256" required>
+      </th:block>
+      <p th:if="${kind != 'login'}" class="action-note" th:text="#{auth.emailHelp}"></p>
+      <button class="button" type="submit" th:text="#{'auth.submit.' + ${kind}}"></button>
+    </form>
+    <nav class="auth-links" th:aria-label="#{auth.links}">
+      <a th:if="${kind != 'login'}" th:href="@{/auth/login}" th:text="#{auth.title.login}"></a>
+      <a th:if="${kind != 'register'}" th:href="@{/auth/register}" th:text="#{auth.title.register}"></a>
+      <a th:if="${kind != 'reset'}" th:href="@{/auth/reset}" th:text="#{auth.title.reset}"></a>
+    </nav>
+  </section>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

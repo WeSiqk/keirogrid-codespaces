@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(#{mfa.recovery.title})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main id="main-content" class="site-main auth-main"><section class="auth-panel">
+  <h1 th:text="#{mfa.recovery.title}"></h1>
+  <p th:text="#{mfa.recovery.help}"></p>
+  <ul class="recovery-codes"><li th:each="code : ${codes}"><code th:text="${code}"></code></li></ul>
+  <a class="button" th:href="@{/auth/login}" th:text="#{auth.title.login}"></a>
+</section></main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body></html>

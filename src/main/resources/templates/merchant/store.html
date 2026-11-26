@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${store.name})}"></head>
+<body><header th:replace="~{fragments/layout :: header}"></header>
+<main id="main-content" class="site-main auth-main"><section class="auth-panel">
+  <nav th:replace="~{fragments/layout :: portalNav}"></nav>
+  <span class="badge" th:text="#{'store.status.' + ${store.status}}"></span>
+  <h1 th:text="${store.name}"></h1><p class="multiline" th:text="${store.description}"></p>
+  <p th:text="${store.supportEmail}"></p>
+  <p th:if="${store.website != null}"><a th:href="${store.website}" target="_blank" rel="noopener noreferrer" th:text="#{store.website.open}"></a></p>
+  <th:block th:if="${store.status != 'SUSPENDED'}">
+    <a class="button" th:href="@{'/app/stores/' + ${store.id} + '/edit'}" th:text="#{store.edit}"></a>
+    <p class="action-note" th:text="#{store.archive.help}"></p>
+    <form th:action="@{'/app/stores/' + ${store.id} + '/status'}" method="post" class="auth-form">
+      <input type="hidden" name="version" th:value="${store.version}">
+      <input type="hidden" name="status" th:value="${store.status == 'ACTIVE' ? 'ARCHIVED' : 'ACTIVE'}">
+      <button class="button" type="submit" th:text="${store.status == 'ACTIVE'} ? #{store.archive} : #{store.activate}"></button>
+    </form>
+  </th:block>
+</section></main><footer th:replace="~{fragments/layout :: footer}"></footer></body></html>

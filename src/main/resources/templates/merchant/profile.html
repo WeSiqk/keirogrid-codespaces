@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(#{merchant.title})}"></head>
+<body><header th:replace="~{fragments/layout :: header}"></header>
+<main id="main-content" class="site-main auth-main"><section class="auth-panel">
+  <nav th:replace="~{fragments/layout :: portalNav}"></nav>
+  <h1 th:text="#{merchant.title}"></h1>
+  <p th:if="${param.saved != null}" class="form-notice" role="status" th:text="#{merchant.saved}"></p>
+  <p th:if="${error}" class="form-error" role="alert" th:text="#{merchant.error}"></p>
+  <form th:action="@{/app/profile}" method="post" class="auth-form">
+    <input type="hidden" name="version" th:value="${profile.version}">
+    <label for="name" th:text="#{merchant.name}"></label><input id="name" name="name" th:value="${profile.name}" minlength="2" maxlength="100" required>
+    <label for="description" th:text="#{merchant.description}"></label><textarea id="description" name="description" maxlength="1000" rows="4" th:text="${profile.description}"></textarea>
+    <label for="contact" th:text="#{merchant.contact}"></label><input id="contact" type="email" name="contactEmail" th:value="${profile.contactEmail}" maxlength="254" required>
+    <p class="action-note" th:text="#{merchant.contact.help}"></p>
+    <label for="locale" th:text="#{merchant.locale}"></label><select id="locale" name="locale"><option value="ru">Русский</option></select>
+    <label for="timezone" th:text="#{merchant.timezone}"></label><input id="timezone" name="timezone" th:value="${profile.timezone}" maxlength="64" list="timezones" required>
+    <datalist id="timezones"><option value="Europe/Minsk"></option><option value="Europe/Moscow"></option><option value="UTC"></option><option value="Europe/Berlin"></option></datalist>
+    <button class="button" type="submit" th:text="#{merchant.save}"></button>
+  </form>
+</section></main><footer th:replace="~{fragments/layout :: footer}"></footer></body></html>

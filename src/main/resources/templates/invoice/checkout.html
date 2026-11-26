@@ -1,0 +1,6 @@
+<!DOCTYPE html><html lang="ru" xmlns:th="http://www.thymeleaf.org"><head th:replace="~{fragments/layout :: head('Счёт')}"></head>
+<body><header th:replace="~{fragments/layout :: header}"></header><main id="main-content" class="site-main auth-main"><section class="auth-panel" id="checkout" th:data-status="${checkout.status}" th:data-expires="${checkout.expiresAt}" th:data-now="${checkout.serverNow}">
+<h1 th:text="${checkout.storeName}"></h1><h2 th:text="${checkout.title}"></h2><p class="multiline" th:text="${checkout.description}"></p><p class="invoice-amount" th:text="${checkout.amount}"></p>
+<p><strong id="checkout-status" aria-live="polite" th:text="#{'invoice.status.' + ${checkout.status}}"></strong></p><p id="checkout-countdown" role="timer"></p><p id="checkout-feedback" role="status"></p><p class="action-note">Состояние обновляется автоматически. История доступна владельцу в кабинете.</p>
+
+</section></main><footer th:replace="~{fragments/layout :: footer}"></footer><script th:src="@{/js/checkout.js}" defer></script></body></html>

@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(#{store.edit})}"></head>
+<body><header th:replace="~{fragments/layout :: header}"></header>
+<main id="main-content" class="site-main auth-main"><section class="auth-panel">
+  <nav th:replace="~{fragments/layout :: portalNav}"></nav>
+  <h1 th:text="${store.id == null} ? #{store.create} : #{store.edit}"></h1>
+  <p th:if="${error}" class="form-error" role="alert" th:text="#{merchant.error}"></p>
+  <form th:action="@{${formAction}}" method="post" class="auth-form">
+    <input type="hidden" name="version" th:value="${store.version}">
+    <label for="name" th:text="#{store.name}"></label><input id="name" name="name" th:value="${store.name}" minlength="2" maxlength="100" required>
+    <label for="description" th:text="#{merchant.description}"></label><textarea id="description" name="description" maxlength="500" rows="4" th:text="${store.description}"></textarea>
+    <label for="website" th:text="#{store.website}"></label><input id="website" name="website" type="url" th:value="${store.website}" maxlength="2048" placeholder="https://">
+    <label for="support" th:text="#{store.support}"></label><input id="support" name="supportEmail" type="email" th:value="${store.supportEmail}" maxlength="254" required>
+    <button class="button" type="submit" th:text="#{merchant.save}"></button>
+  </form>
+  <a th:href="@{/app/stores}" th:text="#{store.title}"></a>
+</section></main><footer th:replace="~{fragments/layout :: footer}"></footer></body></html>

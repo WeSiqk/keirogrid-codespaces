@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${#messages.msg(page + '.title')})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main id="main-content" class="site-main information-main">
+  <div class="page-intro">
+    <a class="breadcrumb" th:href="@{/}" th:text="#{nav.home}"></a>
+    <p class="eyebrow" th:text="${#messages.msg(page + '.overline')}"></p>
+    <h1 th:text="${#messages.msg(page + '.title')}"></h1>
+    <p class="lead" th:text="${#messages.msg(page + '.lead')}"></p>
+    
+  </div>
+  <div th:if="${page == 'faq'}" class="faq-list">
+    <details th:each="section : ${sections}" class="faq-item">
+      <summary th:text="${#messages.msg(section + '.title')}"></summary>
+      <div class="faq-answer"><p th:text="${#messages.msg(section + '.body')}"></p></div>
+    </details>
+  </div>
+  <div th:unless="${page == 'faq'}" class="information-grid" th:classappend="${page == 'privacy' || page == 'terms' || page == 'docs' ? ' reading-layout' : ''}">
+    <section th:each="section, iteration : ${sections}" class="information-card">
+      <span class="section-index mono" th:text="'0' + ${iteration.count}"></span>
+      <div><h2 th:text="${#messages.msg(section + '.title')}"></h2><p th:text="${#messages.msg(section + '.body')}"></p></div>
+    </section>
+  </div>
+  
+  <div class="page-bottom"><p th:text="#{foundation.boundary}"></p><a class="text-link" th:href="@{/status}" th:text="#{nav.status}"></a></div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

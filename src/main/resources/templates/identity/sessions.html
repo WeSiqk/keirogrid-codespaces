@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(#{auth.sessions.title})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main id="main-content" class="site-main auth-main">
+  <section class="auth-panel">
+    <h1 th:text="#{auth.sessions.title}"></h1>
+    <p th:text="#{auth.sessions.help}"></p>
+    <article th:each="entry : ${sessions}" class="session-card">
+      <p><strong th:text="${entry.device != null ? entry.device : 'Browser'}"></strong></p>
+      <p th:if="${entry.current}" class="badge" th:text="#{auth.sessions.current}"></p>
+      <p><span th:text="#{auth.sessions.activity}"></span> <time th:datetime="${entry.lastAccessed}" th:text="${displayTime.format(entry.lastAccessed)}"></time></p>
+      <form th:action="@{/app/security/sessions/revoke}" method="post">
+        <input type="hidden" name="handle" th:value="${entry.handle}">
+        <button class="button" type="submit" th:text="#{auth.sessions.revoke}"></button>
+      </form>
+    </article>
+    <form th:action="@{/app/security/sessions/revoke-others}" method="post" class="auth-form">
+      <button class="button" type="submit" th:text="#{auth.sessions.others}"></button>
+    </form>
+    <a th:href="@{/app}" th:text="#{auth.dashboard.title}"></a>
+  </section>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

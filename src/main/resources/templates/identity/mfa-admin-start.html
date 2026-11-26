@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(#{mfa.setup.title})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main id="main-content" class="site-main auth-main"><section class="auth-panel">
+  <h1 th:text="#{mfa.setup.title}"></h1>
+  <p th:text="#{mfa.admin.required}"></p>
+  <form th:action="@{/auth/mfa/setup}" method="post"><button class="button" type="submit" th:text="#{mfa.begin}"></button></form>
+</section></main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body></html>

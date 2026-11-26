@@ -1,0 +1,46 @@
+name: keirogrid-codespaces
+
+services:
+  migrate:
+    image: keirogrid-codespaces:0.1.0
+    build: !reset null
+  retention:
+    image: keirogrid-codespaces:0.1.0
+  bootstrap-admin:
+    image: keirogrid-codespaces:0.1.0
+  app:
+    image: keirogrid-codespaces:0.1.0
+    build: !reset null
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      PROCESSING_MODE: DEMO
+      PUBLIC_BASE_URL: https://${KG_CODESPACE_HOST:?Run scripts/codespaces.sh}
+      SMTP_HOST: smtp-relay.brevo.com
+      SMTP_PORT: ${KG_BREVO_PORT:-587}
+      SMTP_USERNAME: ${KG_BREVO_SMTP_LOGIN:-}
+      SMTP_FROM: ${KG_BREVO_FROM:-}
+      SMTP_AUTH: 'true'
+      SMTP_STARTTLS: 'true'
+      SMTP_TLS_REQUIRED: 'true'
+      SMTP_SSL_ENABLE: 'false'
+      TRUSTED_PROXY_HOST: ''
+  caddy:
+    ports: !override ['127.0.0.1:8080:8080']
+    environment:
+      KG_CODESPACE_HOST: ${KG_CODESPACE_HOST:?Run scripts/codespaces.sh}
+    volumes:
+      - ./Caddyfile.codespaces:/etc/caddy/Caddyfile:ro
+    secrets:
+      - codespace_gate
+    security_opt: [no-new-privileges:true]
+
+# These files live outside the repository and are mounted only into their consumers.
+secrets:
+  postgres_password: {file: '${KG_CODESPACE_SECRETS:?Run scripts/codespaces.sh}/postgres_password'}
+  migrator_password: {file: '${KG_CODESPACE_SECRETS:?Run scripts/codespaces.sh}/migrator_password'}
+  runtime_password: {file: '${KG_CODESPACE_SECRETS:?Run scripts/codespaces.sh}/runtime_password'}
+  redis_password: {file: '${KG_CODESPACE_SECRETS:?Run scripts/codespaces.sh}/redis_password'}
+  smtp_password: {file: '${KG_CODESPACE_SECRETS:?Run scripts/codespaces.sh}/smtp_password'}
+  identity_keys: {file: '${KG_CODESPACE_SECRETS:?Run scripts/codespaces.sh}/identity_keys'}
+  admin_bootstrap_password: {file: '${KG_CODESPACE_SECRETS:?Run scripts/codespaces.sh}/admin_bootstrap_password'}
+  codespace_gate: {file: '${KG_CODESPACE_SECRETS:?Run scripts/codespaces.sh}/gate.caddy'}

@@ -1,0 +1,179 @@
+name: keirogrid
+services:
+  postgres:
+    image: postgres:18.6-alpine@sha256:77f585114c32fbca283dc835b0596f4e52b51b4c6662d7810b2f4084f60a1873
+    environment:
+      POSTGRES_DB: ${DB_NAME:-keirogrid}
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD_FILE: /run/secrets/postgres_password
+    secrets: [postgres_password, migrator_password, runtime_password]
+    volumes:
+      - pgdata:/var/lib/postgresql
+      - ./postgres/001-roles.sql:/docker-entrypoint-initdb.d/001-roles.sql:ro
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready -U postgres -d "$${POSTGRES_DB}"']
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    networks: [backend]
+    restart: unless-stopped
+    mem_limit: 768m
+    logging: &logging
+      driver: json-file
+      options: {max-size: 10m, max-file: '3'}
+
+  redis:
+    image: redis:8.10.2-alpine@sha256:3811787313eba226a2ef38658c6ccb91cd5e110edc89c37767de373120a0e5a0
+    user: redis
+    environment:
+      SESSION_NAMESPACE: kg:${SPRING_PROFILES_ACTIVE:-local}:session
+    entrypoint: [/bin/sh, /etc/redis/start.sh]
+    secrets: [redis_password]
+    volumes:
+      - ./redis/start.sh:/etc/redis/start.sh:ro
+    read_only: true
+    tmpfs: ['/tmp:rw,noexec,nosuid,size=1m']
+    healthcheck:
+      test: [CMD-SHELL, 'REDISCLI_AUTH="$$(cat /run/secrets/redis_password)" redis-cli --user keirogrid ping | grep -q PONG']
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    networks: [backend]
+    restart: unless-stopped
+    mem_limit: 256m
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    logging: *logging
+
+  migrate:
+    image: keirogrid:0.1.0
+    build: {context: .., dockerfile: deploy/Dockerfile}
+    entrypoint: [java, '-Dloader.main=com.keirogrid.platform.persistence.DatabaseMigrator', -cp, /app/app.jar, org.springframework.boot.loader.launch.PropertiesLauncher]
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/${DB_NAME:-keirogrid}?connectTimeout=3&socketTimeout=10
+      MIGRATOR_PASSWORD_FILE: /run/secrets/migrator_password
+    secrets: [migrator_password]
+    depends_on:
+      postgres: {condition: service_healthy}
+    networks: [backend]
+    read_only: true
+    tmpfs: ['/tmp:rw,noexec,nosuid,size=64m']
+    mem_limit: 384m
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    logging: *logging
+
+  retention:
+    profiles: [operators]
+    image: keirogrid:0.1.0
+    entrypoint: [java, '-Dloader.main=com.keirogrid.platform.persistence.RetentionMaintenance', -cp, /app/app.jar, org.springframework.boot.loader.launch.PropertiesLauncher]
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/${DB_NAME:-keirogrid}?connectTimeout=3&socketTimeout=10
+      MIGRATOR_PASSWORD_FILE: /run/secrets/migrator_password
+    secrets: [migrator_password]
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+    networks: [backend]
+    read_only: true
+    tmpfs: ['/tmp:rw,noexec,nosuid,size=64m']
+    mem_limit: 256m
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    logging: *logging
+
+  bootstrap-admin:
+    profiles: [operators]
+    image: keirogrid:0.1.0
+    entrypoint: [java, '-Dloader.main=com.keirogrid.identity.service.AdminBootstrap', -cp, /app/app.jar, org.springframework.boot.loader.launch.PropertiesLauncher]
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/${DB_NAME:-keirogrid}?connectTimeout=3&socketTimeout=10
+      DB_PASSWORD_FILE: /run/secrets/runtime_password
+      BOOTSTRAP_ADMIN_EMAIL: ${BOOTSTRAP_ADMIN_EMAIL:-}
+      BOOTSTRAP_PASSWORD_FILE: /run/secrets/admin_bootstrap_password
+    secrets: [runtime_password, admin_bootstrap_password]
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+    networks: [backend]
+    read_only: true
+    tmpfs: ['/tmp:rw,noexec,nosuid,size=64m']
+    mem_limit: 384m
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    logging: *logging
+
+  app:
+    image: keirogrid:0.1.0
+    build: {context: .., dockerfile: deploy/Dockerfile}
+    environment:
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-local}
+      PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:?Configure PUBLIC_BASE_URL}
+      PROCESSING_MODE: ${PROCESSING_MODE:-DEMO}
+      DB_HOST: postgres
+      DB_NAME: ${DB_NAME:-keirogrid}
+      DB_USERNAME: keirogrid_runtime
+      REDIS_HOST: redis
+      SMTP_HOST: ${SMTP_HOST:-mailpit}
+      SMTP_PORT: ${SMTP_PORT:-1025}
+      SMTP_USERNAME: ${SMTP_USERNAME:-}
+      SMTP_FROM: ${SMTP_FROM:-no-reply@keirogrid.invalid}
+      SMTP_AUTH: ${SMTP_AUTH:-false}
+      SMTP_STARTTLS: ${SMTP_STARTTLS:-false}
+      SMTP_TLS_REQUIRED: ${SMTP_TLS_REQUIRED:-false}
+      SMTP_SSL_ENABLE: ${SMTP_SSL_ENABLE:-false}
+      SERVER_ADDRESS: 0.0.0.0
+      MANAGEMENT_ADDRESS: 0.0.0.0
+      TRUSTED_PROXY_HOST: caddy
+    secrets:
+      - {source: runtime_password, target: DB_PASSWORD}
+      - {source: redis_password, target: REDIS_PASSWORD}
+      - {source: smtp_password, target: SMTP_PASSWORD}
+      - {source: identity_keys, target: IDENTITY_KEYS}
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+      redis: {condition: service_healthy}
+    read_only: true
+    tmpfs: ['/tmp:rw,noexec,nosuid,size=64m']
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 768m
+    cpus: 2
+    healthcheck:
+      test: [CMD, java, -Xmx48m, '-Dloader.main=com.keirogrid.platform.configuration.ContainerHealthcheck', -cp, /app/app.jar, org.springframework.boot.loader.launch.PropertiesLauncher]
+      interval: 20s
+      timeout: 8s
+      start_period: 40s
+      retries: 3
+    restart: unless-stopped
+    networks: [backend, edge]
+    logging: *logging
+
+  caddy:
+    image: caddy:2.11.7-alpine@sha256:d8542f48d34a9cf4e4c11a478865229840e87e4c96ea3f439101f31a5d35f75f
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:-localhost}
+    ports: ['80:80', '443:443']
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddydata:/data
+      - caddyconfig:/config
+    depends_on: [app]
+    networks: [edge]
+    restart: unless-stopped
+    mem_limit: 128m
+    logging: *logging
+
+networks:
+  backend: {internal: true}
+  edge: {}
+volumes:
+  pgdata: {}
+  caddydata: {}
+  caddyconfig: {}
+secrets:
+  postgres_password: {file: ../.secrets/postgres_password}
+  migrator_password: {file: ../.secrets/migrator_password}
+  runtime_password: {file: ../.secrets/runtime_password}
+  redis_password: {file: ../.secrets/redis_password}
+  smtp_password: {file: ../.secrets/smtp_password}
+  identity_keys: {file: ../.secrets/identity_keys}
+  admin_bootstrap_password: {file: ../.secrets/admin_bootstrap_password}

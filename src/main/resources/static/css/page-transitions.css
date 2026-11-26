@@ -1,0 +1,71 @@
+/* Cross-document swipe: the header stays still while the page moves left. */
+@view-transition { navigation: auto; }
+
+:root {
+  --page-motion-distance: clamp(82px, 12vw, 180px);
+  --page-motion-exit: calc(-1 * var(--page-motion-distance));
+  --page-motion-enter: var(--page-motion-distance);
+  --page-motion-duration: 420ms;
+  --page-motion-easing: cubic-bezier(.35, .1, .55, .94);
+}
+:root[data-page-direction="back"] {
+  --page-motion-exit: var(--page-motion-distance);
+  --page-motion-enter: calc(-1 * var(--page-motion-distance));
+}
+
+/* The fallback moves real content, so clip its overhang. */
+:root[data-page-motion="fallback"][data-page-arrival="swipe"] { overflow-x: clip; }
+@supports not (overflow-x: clip) {
+  :root[data-page-motion="fallback"][data-page-arrival="swipe"] { overflow-x: hidden; }
+}
+
+@supports (view-transition-name: none) {
+  .header { view-transition-name: site-header; }
+  ::view-transition { pointer-events: none; }
+  ::view-transition-group(root) { animation: none; }
+  ::view-transition-image-pair(root) { isolation: isolate; }
+  ::view-transition-old(root), ::view-transition-new(root) {
+    height: 100%;
+    object-fit: cover;
+    object-position: top left;
+    mix-blend-mode: normal;
+  }
+  ::view-transition-old(root) {
+    z-index: 1;
+    /* The old snapshot has a fixed blur. Only opacity and position animate. */
+    filter: blur(2px);
+    animation: page-swipe-out var(--page-motion-duration) var(--page-motion-easing) both;
+  }
+  ::view-transition-new(root) {
+    z-index: 2;
+    animation: page-swipe-in var(--page-motion-duration) var(--page-motion-easing) both;
+  }
+  ::view-transition-group(site-header) { z-index: 3; animation: none; }
+  ::view-transition-old(site-header) { display: none; }
+  ::view-transition-new(site-header) { animation: none; mix-blend-mode: normal; }
+}
+
+@keyframes page-swipe-out {
+  from { opacity: 1; transform: none; }
+  to { opacity: 0; transform: translateX(var(--page-motion-exit)); }
+}
+@keyframes page-swipe-in {
+  from { opacity: 0; transform: translateX(var(--page-motion-enter)); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-page-motion="fallback"][data-page-arrival="swipe"] main {
+    animation: page-swipe-in var(--page-motion-duration) var(--page-motion-easing);
+  }
+}
+
+@media (max-width: 600px) {
+  :root { --page-motion-distance: clamp(50px, 17vw, 90px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  @view-transition { navigation: none; }
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) {
+    animation: none !important;
+  }
+}

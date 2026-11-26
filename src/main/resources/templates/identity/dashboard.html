@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(#{auth.dashboard.title})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main id="main-content" class="site-main auth-main">
+  <section class="auth-panel dashboard-workspace">
+    <nav th:replace="~{fragments/layout :: portalNav}"></nav>
+    <div class="dashboard-welcome">
+      <div>
+        <p class="eyebrow">KEIROGRID / WORKSPACE</p>
+        <h1 th:text="#{auth.dashboard.title}"></h1>
+        <p class="dashboard-greeting" th:text="|Добро пожаловать, ${displayName}!|"></p>
+        <p class="workspace-description" th:text="#{auth.dashboard.ready}"></p>
+      </div>
+      <a class="button dashboard-primary-action" th:href="@{/app/invoices/new}"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg>Новый счёт</a>
+    </div>
+
+    <div class="dashboard-stat-grid" aria-label="Показатели">
+      <article class="dashboard-stat-card">
+        <span class="dashboard-stat-icon" aria-hidden="true"><svg class="ico" aria-hidden="true"><use href="#i-doc"/></svg></span>
+        <span class="dashboard-stat-label">Всего счетов</span>
+        <strong th:text="${demoSummary.total}"></strong>
+        <small>В вашем кабинете</small>
+      </article>
+      <article class="dashboard-stat-card dashboard-stat-highlight">
+        <span class="dashboard-stat-icon" aria-hidden="true"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg></span>
+        <span class="dashboard-stat-label">Подтверждено</span>
+        <strong><span th:text="${demoSummary.paid}"></span><small class="stat-unit">ед.</small></strong>
+        <small>по завершённым счетам</small>
+      </article>
+      <article class="dashboard-stat-card">
+        <span class="dashboard-stat-icon" aria-hidden="true"><svg class="ico" aria-hidden="true"><use href="#i-layers"/></svg></span>
+        <span class="dashboard-stat-label">Рабочее пространство</span>
+        <strong>Единое</strong>
+        <small>Магазины, счета и история</small>
+      </article>
+    </div>
+
+    <section class="dashboard-recent-panel" aria-labelledby="dashboard-recent-title">
+      <div class="dashboard-panel-heading">
+        <div><p class="eyebrow">ИСТОРИЯ ОПЕРАЦИЙ</p><h2 id="dashboard-recent-title">Последние счета</h2></div>
+        <a class="text-link" th:href="@{/app/invoices}">Все счета</a>
+      </div>
+      <p class="dashboard-empty-state" th:if="${#lists.isEmpty(demoSummary.rows)}">Счетов пока нет. Создайте магазин и первый счёт — он появится здесь.</p>
+      <div class="dashboard-invoice-list" th:unless="${#lists.isEmpty(demoSummary.rows)}">
+        <a class="dashboard-invoice-row" th:each="invoice : ${demoSummary.rows}" th:href="@{'/app/invoices/' + ${invoice.id}}">
+          <span class="dashboard-invoice-icon" aria-hidden="true"><svg class="ico" aria-hidden="true"><use href="#i-doc"/></svg></span>
+          <span class="dashboard-invoice-main"><strong th:text="${invoice.orderId}"></strong><small>счёт · <span th:text="#{'invoice.status.' + ${invoice.status}}"></span></small></span>
+          <span class="dashboard-invoice-amount" th:text="${invoice.amount} + ' ед.'"></span>
+          <span class="dashboard-invoice-status" th:text="#{'invoice.status.' + ${invoice.status}}"></span>
+          
+        </a>
+      </div>
+    </section>
+
+    <div class="dashboard-security-row">
+      <div><p class="eyebrow">ВАШ АККАУНТ</p><h2>Безопасность и настройки</h2><p>Управляйте доступом и параметрами профиля в одном месте.</p></div>
+      <div class="dashboard-security-links">
+        <a th:href="@{/app/security/sessions}" th:text="#{auth.sessions.title}"></a>
+        <a th:href="@{/app/security/mfa}" th:text="#{mfa.title}"></a>
+        <a th:href="@{/app/security/email}" th:text="#{email.change.title}"></a>
+      </div>
+    </div>
+    
+    <form th:action="@{/auth/logout}" method="post" class="dashboard-logout-form"><button class="button button-secondary" type="submit" th:text="#{auth.logout}"></button></form>
+  </section>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

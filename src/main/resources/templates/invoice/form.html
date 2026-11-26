@@ -1,0 +1,17 @@
+<!DOCTYPE html><html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Новый счёт')}"></head>
+<body><header th:replace="~{fragments/layout :: header}"></header><main id="main-content" class="site-main auth-main"><section class="auth-panel">
+<nav th:replace="~{fragments/layout :: portalNav}"></nav><h1>Новый счёт</h1>
+
+<p th:if="${error}" role="alert" class="form-error">Проверьте поля: сумма — от 0.000001 до 1 000 000, не более 6 знаков после точки; срок — от 5 до 1440 минут.</p>
+<p th:if="${#lists.isEmpty(stores)}">Сначала <a th:href="@{/app/stores/new}">создайте активный магазин</a>.</p>
+<form th:unless="${#lists.isEmpty(stores)}" th:action="@{/app/invoices}" method="post" class="auth-form">
+<input type="hidden" name="submissionKey" th:value="${form.submissionKey}">
+<label for="store">Магазин</label><select id="store" name="store" required><option th:each="store : ${stores}" th:value="${store.id}" th:text="${store.name}" th:selected="${store.id == form.store}"></option></select>
+<label for="order">Номер заказа</label><input id="order" name="orderId" maxlength="100" required th:value="${form.orderId}" placeholder="ORDER-1042">
+<label for="title">Название</label><input id="title" name="title" maxlength="120" required th:value="${form.title}">
+<label for="description">Описание</label><textarea id="description" name="description" maxlength="1000" rows="4" th:text="${form.description}"></textarea>
+<label for="amount">Сумма, ед.</label><input id="amount" name="amount" inputmode="decimal" pattern="[0-9]+([.][0-9]{1,6})?" maxlength="14" required th:value="${form.amount}" placeholder="25.000000">
+<label for="minutes">Срок действия, минуты</label><input id="minutes" name="minutes" type="number" min="5" max="1440" required th:value="${form.minutes}">
+<p class="action-note">После создания сумма и номер заказа неизменяемы.</p><button class="button" type="submit">Создать счёт</button>
+</form></section></main><footer th:replace="~{fragments/layout :: footer}"></footer></body></html>

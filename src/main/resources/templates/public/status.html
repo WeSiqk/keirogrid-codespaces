@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(#{status.title})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main id="main-content" class="main compact">
+  <p class="eyebrow" th:text="#{status.title}"></p>
+  <h1 th:text="#{status.heading}"></h1>
+  <p class="lead" th:text="#{status.description}"></p>
+  <div class="demo-note"><p th:text="#{status.processing}"></p></div>
+  <p class="muted" th:text="#{status.note}"></p>
+  <a class="button" th:href="@{/}" th:text="#{nav.home}"></a>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

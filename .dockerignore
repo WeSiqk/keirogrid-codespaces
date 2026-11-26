@@ -1,0 +1,10 @@
+**
+!target/
+target/**
+!target/keirogrid-0.1.0-SNAPSHOT.jar
+!deploy/
+deploy/**
+!deploy/Dockerfile
+!.tools/
+.tools/**
+!.tools/temurin-25.0.5_8-jre.tar.gz

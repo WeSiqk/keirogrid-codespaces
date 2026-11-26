@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(#{store.title})}"></head>
+<body><header th:replace="~{fragments/layout :: header}"></header>
+<main id="main-content" class="site-main auth-main"><section class="auth-panel merchant-panel">
+  <nav th:replace="~{fragments/layout :: portalNav}"></nav>
+  <h1 th:text="#{store.title}"></h1><p th:text="#{store.limit}"></p>
+  <p th:if="${profile.status != 'ACTIVE'}" class="form-notice" th:text="#{merchant.suspended}"></p>
+  <a th:if="${stores.size() < 5 && profile.status == 'ACTIVE'}" class="button" th:href="@{/app/stores/new}" th:text="#{store.create}"></a>
+  <p th:if="${stores.isEmpty()}" th:text="#{store.empty}"></p>
+  <div class="store-grid"><article th:each="store : ${stores}" class="store-card">
+    <span class="badge" th:text="#{'store.status.' + ${store.status}}"></span>
+    <h2><a th:href="@{'/app/stores/' + ${store.id}}" th:text="${store.name}"></a></h2>
+    <p th:text="${store.description}"></p><p th:text="${store.supportEmail}"></p>
+  </article></div>
+</section></main><footer th:replace="~{fragments/layout :: footer}"></footer></body></html>

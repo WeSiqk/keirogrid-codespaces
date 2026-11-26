@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(#{mfa.title})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main id="main-content" class="site-main auth-main"><section class="auth-panel">
+  <h1 th:text="#{mfa.title}"></h1>
+  <p th:if="${error}" role="alert" class="form-error" th:text="#{mfa.error}"></p>
+  <p th:text="${enabled} ? #{mfa.enabled} : #{mfa.disabled}"></p>
+  <form th:if="${!enabled}" th:action="@{/app/security/mfa/setup}" method="post" class="auth-form">
+    <label for="setup-password" th:text="#{auth.password}"></label>
+    <input id="setup-password" type="password" name="password" autocomplete="current-password" maxlength="256" required>
+    <button class="button" type="submit" th:text="#{mfa.begin}"></button>
+  </form>
+  <th:block th:if="${enabled}">
+    <form th:action="@{/app/security/mfa/recovery}" method="post" class="auth-form">
+      <h2 th:text="#{mfa.recovery.regenerate}"></h2>
+      <label for="recovery-password" th:text="#{auth.password}"></label>
+      <input id="recovery-password" type="password" name="password" autocomplete="current-password" maxlength="256" required>
+      <label for="recovery-code" th:text="#{mfa.code}"></label>
+      <input id="recovery-code" name="code" autocomplete="one-time-code" maxlength="64" required>
+      <button class="button" type="submit" th:text="#{mfa.recovery.regenerate}"></button>
+    </form>
+    <form th:action="@{/app/security/mfa/disable}" method="post" class="auth-form">
+      <h2 th:text="#{mfa.disable}"></h2>
+      <label for="disable-password" th:text="#{auth.password}"></label>
+      <input id="disable-password" type="password" name="password" autocomplete="current-password" maxlength="256" required>
+      <label for="disable-code" th:text="#{mfa.code}"></label>
+      <input id="disable-code" name="code" autocomplete="one-time-code" maxlength="64" required>
+      <p class="action-note" th:text="#{mfa.admin.required}"></p>
+      <button class="button" type="submit" th:text="#{mfa.disable}"></button>
+    </form>
+  </th:block>
+  <a th:href="@{/app}" th:text="#{auth.dashboard.title}"></a>
+</section></main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body></html>

@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Администрирование')}"></head>
+<body><header th:replace="~{fragments/layout :: header}"></header>
+<main id="main-content" class="site-main auth-main"><section class="auth-panel">
+  <nav th:replace="~{fragments/admin :: nav}"></nav>
+  <div class="workspace-heading"><div><p class="eyebrow">Панель управления</p><h1>Обзор системы</h1><p class="workspace-description">Клиенты, обращения и состояние сервиса — в одном месте.</p></div><span class="badge">ADMIN · MFA</span></div>
+  <div class="workspace-metrics">
+    <a class="workspace-metric" th:href="@{/admin/support}"><span>Открытые обращения</span><strong th:text="${overview.supportBacklog}"></strong><small>Перейти в поддержку </small></a>
+    <a class="workspace-metric" th:href="@{/admin/users}"><span>Пользователи</span><strong th:text="${overview.users}"></strong><small>Управление доступом </small></a>
+    <a class="workspace-metric" th:href="@{/admin/stores}"><span>Магазины клиентов</span><strong th:text="${overview.stores}"></strong><small>Просмотр магазинов </small></a>
+    <div class="workspace-metric"><span>счета клиентов</span><strong th:text="${overview.invoices}"></strong><small>Общее количество</small></div>
+  </div>
+  <h2>Состояние очередей</h2><dl class="admin-metrics"><dt>Неудачные доставки</dt><dd th:text="${overview.failedMail}"></dd><dt>Писем в очереди</dt><dd th:text="${overview.mailBacklog}"></dd><dt>заданий в работе / с ошибкой</dt><dd th:text="${overview.demoBacklog}"></dd></dl>
+  <div class="invoice-actions"><a th:href="@{/admin/jobs}">Проверить задания</a><a th:href="@{/admin/audit}">Открыть журнал аудита</a></div>
+</section></main><footer th:replace="~{fragments/layout :: footer}"></footer></body></html>

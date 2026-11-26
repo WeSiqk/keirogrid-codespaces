@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(#{email.change.title})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main id="main-content" class="site-main auth-main"><section class="auth-panel">
+  <h1 th:text="#{email.change.title}"></h1>
+  <p th:text="#{email.change.help}"></p>
+  <p th:if="${notice}" class="form-notice" role="status" th:text="#{email.change.notice}"></p>
+  <p th:if="${error}" class="form-error" role="alert" th:text="#{email.change.error}"></p>
+  <form th:action="@{/app/security/email}" method="post" class="auth-form">
+    <label for="new-email" th:text="#{email.change.new}"></label>
+    <input id="new-email" type="email" name="email" autocomplete="email" maxlength="254" required>
+    <label for="password" th:text="#{auth.password}"></label>
+    <input id="password" type="password" name="password" autocomplete="current-password" maxlength="256" required>
+    <th:block th:if="${mfaEnabled}">
+      <label for="code" th:text="#{mfa.code}"></label>
+      <input id="code" name="code" autocomplete="one-time-code" maxlength="64" required>
+    </th:block>
+    <button class="button" type="submit" th:text="#{email.change.submit}"></button>
+  </form>
+  <a th:href="@{/app}" th:text="#{auth.dashboard.title}"></a>
+</section></main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body></html>

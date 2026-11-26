@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Обращение в поддержку')}"></head>
+<body><header th:replace="~{fragments/layout :: header}"></header>
+<main id="main-content" class="site-main auth-main"><section class="auth-panel support-panel">
+  <nav th:replace="~{fragments/layout :: portalNav}"></nav>
+  <div class="invoice-actions"><a th:href="${basePath}"> Все обращения</a><span class="support-status" th:classappend="${'status-' + thread.ticket.status.name().toLowerCase()}" th:text="${adminView and thread.ticket.status.name() == 'WAITING_CUSTOMER' ? 'Ожидает клиента' : thread.ticket.status.label}"></span></div>
+  <p class="eyebrow" th:text="${thread.ticket.category.label}"></p><h1 class="support-subject" th:text="${thread.ticket.subject}"></h1>
+  <p class="workspace-description"><span th:if="${adminView}" th:text="${thread.ticket.ownerName + ' · '}"></span>Создано <span th:text="${displayTime.format(thread.ticket.createdAt)}"></span></p>
+  <form th:if="${adminView}" th:action="@{'/admin/support/' + ${thread.ticket.id} + '/status'}" method="post" class="support-filter">
+    <input type="hidden" name="version" th:value="${thread.ticket.version}"><label for="status">Статус обращения</label><select id="status" name="status">
+      <option th:each="item : ${statuses}" th:value="${item.name()}" th:text="${item.name() == 'WAITING_CUSTOMER' ? 'Ожидает клиента' : item.label}" th:selected="${thread.ticket.status == item}"></option>
+    </select><button type="submit" class="button button-secondary">Обновить статус</button>
+  </form>
+  <ol class="support-conversation" aria-label="История переписки"><li th:each="message : ${thread.messages}" class="support-message" th:classappend="${message.fromSupport ? 'from-support' : 'from-customer'}">
+    <div class="support-message-meta"><strong th:text="${message.fromSupport ? 'Команда поддержки' : (adminView ? thread.ticket.ownerName : 'Вы')}"></strong><time th:datetime="${message.createdAt}" th:text="${displayTime.format(message.createdAt)}"></time></div>
+    <p th:text="${message.body}"></p>
+  </li></ol>
+  <p class="form-notice" th:if="${thread.ticket.status.name() == 'RESOLVED' and !adminView}">Обращение решено. Если вопрос остался, напишите сообщение — мы откроем его снова.</p>
+  <p th:if="${error}" th:text="${error}" class="form-error" role="alert"></p>
+  <form th:if="${thread.messages.size() < 200}" th:action="${basePath + '/' + thread.ticket.id + '/messages'}" method="post" class="auth-form support-compose">
+    <label for="body" th:text="${adminView ? 'Ответ клиенту' : 'Ваше сообщение'}"></label><textarea id="body" name="body" th:text="${body}" rows="5" maxlength="4000" required placeholder="Напишите сообщение…"></textarea>
+    <p class="support-privacy">Не отправляйте пароли, ключи, коды MFA или данные банковских карт.</p>
+    <button type="submit" class="button" th:text="${adminView ? 'Отправить ответ' : 'Отправить сообщение'}"></button>
+  </form>
+  <p class="form-notice" th:if="${thread.messages.size() >= 200}" th:text="${adminView ? 'Достигнут предел сообщений в переписке.' : 'Достигнут предел сообщений. Создайте новое обращение, если вопрос ещё актуален.'}"></p>
+</section></main><footer th:replace="~{fragments/layout :: footer}"></footer></body></html>

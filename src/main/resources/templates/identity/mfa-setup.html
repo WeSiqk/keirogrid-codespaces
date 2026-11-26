@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(#{mfa.setup.title})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main id="main-content" class="site-main auth-main"><section class="auth-panel">
+  <h1 th:text="#{mfa.setup.title}"></h1>
+  <p th:text="#{mfa.setup.help}"></p>
+  <p class="secret-key mono" th:text="${secret}"></p>
+  <p class="action-note" th:text="#{mfa.setup.parameters}"></p>
+  <p th:if="${error}" role="alert" class="form-error" th:text="#{mfa.error}"></p>
+  <form th:action="@{${confirmPath}}" method="post" class="auth-form">
+    <label for="setup-code" th:text="#{mfa.totp}"></label>
+    <input id="setup-code" name="code" autocomplete="one-time-code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required autofocus>
+    <button class="button" type="submit" th:text="#{mfa.enable}"></button>
+  </form>
+</section></main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body></html>

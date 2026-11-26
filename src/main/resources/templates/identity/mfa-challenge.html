@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(#{mfa.login.title})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main id="main-content" class="site-main auth-main"><section class="auth-panel">
+  <h1 th:text="#{mfa.login.title}"></h1>
+  <p th:text="#{mfa.login.help}"></p>
+  <p th:if="${error}" role="alert" class="form-error" th:text="#{mfa.error}"></p>
+  <form th:action="@{/auth/mfa}" method="post" class="auth-form">
+    <label for="code" th:text="#{mfa.code}"></label>
+    <input id="code" name="code" autocomplete="one-time-code" maxlength="64" spellcheck="false" autocapitalize="off" required autofocus>
+    <button class="button" type="submit" th:text="#{mfa.verify}"></button>
+  </form>
+  <a th:href="@{/auth/login}" th:text="#{auth.title.login}"></a>
+</section></main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body></html>

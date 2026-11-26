@@ -1,0 +1,9 @@
+# SMTP security and non-placeholder secrets are checked at startup.
+spring:
+  mail:
+    properties:
+      mail.smtp:
+        auth: true
+        starttls:
+          enable: true
+          required: true

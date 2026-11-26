@@ -1,0 +1,19 @@
+{
+  "name": "KeiroGrid — проверочный стенд",
+  "image": "mcr.microsoft.com/devcontainers/base:1-bookworm",
+  "remoteUser": "vscode",
+  "features": {
+    "ghcr.io/devcontainers/features/docker-in-docker:4": {}
+  },
+  "forwardPorts": [8080],
+  "portsAttributes": {
+    "8080": {
+      "label": "KeiroGrid — доступ по паролю",
+      "protocol": "http",
+      "onAutoForward": "silent"
+    }
+  },
+  "otherPortsAttributes": {
+    "onAutoForward": "ignore"
+  }
+}

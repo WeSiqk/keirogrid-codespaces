@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${adminView ? 'Обращения клиентов' : 'Техподдержка'})}"></head>
+<body><header th:replace="~{fragments/layout :: header}"></header>
+<main id="main-content" class="site-main auth-main"><section class="auth-panel support-panel">
+  <nav th:replace="~{fragments/layout :: portalNav}"></nav>
+  <div class="workspace-heading"><div>
+    <p class="eyebrow" th:text="${adminView ? 'Служба поддержки' : 'Поможем разобраться'}"></p>
+    <h1 th:text="${adminView ? 'Обращения клиентов' : 'Техподдержка'}"></h1>
+    <p class="workspace-description" th:text="${adminView ? 'Вопросы, жалобы и история общения с клиентами.' : 'Задайте вопрос или сообщите о проблеме. Ответ появится в вашем обращении.'}"></p>
+  </div><a th:unless="${adminView}" class="button" th:href="@{/app/support/new}">Написать в поддержку <span aria-hidden="true"></span></a></div>
+  <form th:action="${basePath}" method="get" class="support-filter">
+    <label for="status">Статус</label><select id="status" name="status">
+      <option value="" th:selected="${filter == ''}">Все обращения</option>
+      <option th:each="item : ${statuses}" th:value="${item.name()}" th:text="${adminView and item.name() == 'WAITING_CUSTOMER' ? 'Ожидает клиента' : item.label}" th:selected="${filter == item.name()}"></option>
+    </select><button type="submit" class="button button-secondary">Показать</button>
+  </form>
+  <div class="support-empty" th:if="${tickets.items.isEmpty()}"><span class="support-empty-icon" aria-hidden="true"><svg class="ico" aria-hidden="true"><use href="#i-mail"/></svg></span>
+    <h2>Здесь пока нет обращений</h2><p th:text="${adminView ? 'Новые сообщения клиентов появятся в этой вкладке.' : 'Ваши вопросы, ответы поддержки и история переписки будут храниться здесь.'}"></p>
+  </div>
+  <div class="support-ticket-list" th:unless="${tickets.items.isEmpty()}">
+    <a class="support-ticket" th:each="ticket : ${tickets.items}" th:href="${basePath + '/' + ticket.id}">
+      <span class="support-ticket-icon" aria-hidden="true" th:text="${ticket.category.name() == 'COMPLAINT' ? '!' : '?'}"></span>
+      <div class="support-ticket-content"><span class="support-category" th:text="${ticket.category.label}"></span><h2 th:text="${ticket.subject}"></h2>
+        <p><span th:if="${adminView}" th:text="${ticket.ownerName + ' · '}"></span><span th:text="${displayTime.format(ticket.updatedAt)}"></span></p>
+      </div>
+      <span class="support-status" th:classappend="${'status-' + ticket.status.name().toLowerCase()}" th:text="${adminView and ticket.status.name() == 'WAITING_CUSTOMER' ? 'Ожидает клиента' : ticket.status.label}"></span>
+      
+    </a>
+  </div>
+  <nav class="invoice-actions" aria-label="Страницы обращений">
+    <a th:if="${tickets.page > 0}" th:href="@{${basePath}(status=${filter},page=${tickets.page - 1})}"> Назад</a>
+    <span th:text="'Страница ' + ${tickets.page + 1}"></span>
+    <a th:if="${tickets.hasNext}" th:href="@{${basePath}(status=${filter},page=${tickets.page + 1})}">Далее </a>
+  </nav>
+</section></main><footer th:replace="~{fragments/layout :: footer}"></footer></body></html>

@@ -1,0 +1,14 @@
+/target/
+/.tools/
+/.secrets/
+/.env
+/.env.*
+!/.env.example
+/.idea/
+*.iml
+*.log
+http-client.private.env.json
+/.http-client/
+/reports/
+/backups/
+/deploy/local-root.crt

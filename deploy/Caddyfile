@@ -1,0 +1,38 @@
+{
+    admin off
+    servers {
+        max_header_size 8KB
+        timeouts {
+            read_header 5s
+            read_body 15s
+            idle 60s
+        }
+    }
+}
+
+{$SITE_ADDRESS} {
+    tls {
+        protocols tls1.2 tls1.3
+    }
+    request_body {
+        max_size 64KB
+    }
+    handle /actuator* {
+        respond 404
+    }
+    handle /internal/* {
+        respond 404
+    }
+    handle {
+        reverse_proxy app:8080 {
+            header_up -Forwarded
+            header_up X-Forwarded-For {remote_host}
+            header_up X-Forwarded-Host {host}
+            header_up X-Forwarded-Proto https
+            header_up X-KeiroGrid-Client-IP {remote_host}
+        }
+    }
+    # Access logging deliberately disabled: checkout/auth URLs contain secrets.
+    header -Server
+    # Add HSTS only after verifying public HTTPS, see docs/runbooks/deploy.md.
+}

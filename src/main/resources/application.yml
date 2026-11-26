@@ -1,0 +1,129 @@
+spring:
+  application:
+    name: keirogrid
+  config:
+    import: optional:configtree:/run/secrets/
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:keirogrid}?currentSchema=keirogrid&connectTimeout=3&socketTimeout=10
+    username: ${DB_USERNAME:keirogrid_runtime}
+    password: ${DB_PASSWORD}
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 1
+      connection-timeout: 3000
+      validation-timeout: 2000
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+  flyway:
+    enabled: false
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      username: keirogrid
+      password: ${REDIS_PASSWORD}
+      connect-timeout: 2s
+      timeout: 2s
+      repositories:
+        enabled: false
+  session:
+    timeout: 30m
+    data:
+      redis:
+        namespace: kg:${spring.profiles.active:local}:session
+        repository-type: indexed
+        configure-action: none
+  mail:
+    host: ${SMTP_HOST:localhost}
+    port: ${SMTP_PORT:1025}
+    username: ${SMTP_USERNAME:}
+    password: ${SMTP_PASSWORD:}
+    properties:
+      mail.smtp:
+        auth: ${SMTP_AUTH:false}
+        starttls:
+          enable: ${SMTP_STARTTLS:false}
+          required: ${SMTP_TLS_REQUIRED:false}
+        ssl:
+          enable: ${SMTP_SSL_ENABLE:false}
+          checkserveridentity: true
+          protocols: TLSv1.3 TLSv1.2
+        localhost: ${SMTP_EHLO_HOST:localhost}
+        connectiontimeout: 5000
+        timeout: 5000
+        writetimeout: 5000
+  messages:
+    basename: messages/messages
+    encoding: UTF-8
+  thymeleaf:
+    cache: true
+  servlet:
+    multipart:
+      enabled: false
+server:
+  address: ${SERVER_ADDRESS:127.0.0.1}
+  port: 8080
+  forward-headers-strategy: none
+  max-http-request-header-size: 8KB
+  error:
+    include-exception: false
+    include-message: never
+    include-binding-errors: never
+    include-stacktrace: never
+  tomcat:
+    use-relative-redirects: true
+    max-http-form-post-size: 64KB
+    max-swallow-size: 64KB
+    connection-timeout: 5s
+    threads:
+      max: 80
+      min-spare: 5
+  servlet:
+    session:
+      tracking-modes: cookie
+      cookie:
+        name: __Host-keirogrid-session
+        secure: true
+        http-only: true
+        same-site: lax
+        path: /
+management:
+  server:
+    port: 8081
+    address: ${MANAGEMENT_ADDRESS:127.0.0.1}
+  endpoints:
+    web:
+      exposure:
+        include: health,metrics
+  endpoint:
+    health:
+      show-details: never
+      probes:
+        enabled: true
+      group:
+        readiness:
+          include: readinessState,db,redis
+  health:
+    mail:
+      enabled: false
+logging:
+  structured:
+    format:
+      console: logstash
+  level:
+    root: INFO
+    org.springframework.security: WARN
+    org.hibernate.SQL: OFF
+keirogrid:
+  identity:
+    secrets-file: ${IDENTITY_KEYS_FILE:/run/secrets/IDENTITY_KEYS}
+  trusted-proxy-host: ${TRUSTED_PROXY_HOST:}
+  public-base-url: ${PUBLIC_BASE_URL:https://localhost}
+  processing-mode: ${PROCESSING_MODE:DEMO}
+  smtp-from: ${SMTP_FROM:no-reply@keirogrid.invalid}

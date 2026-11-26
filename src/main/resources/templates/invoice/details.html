@@ -1,0 +1,14 @@
+<!DOCTYPE html><html lang="ru" xmlns:th="http://www.thymeleaf.org"><head th:replace="~{fragments/layout :: head('Счёт ' + ${invoice.orderId})}"></head>
+<body><header th:replace="~{fragments/layout :: header}"></header><main id="main-content" class="site-main auth-main"><section class="auth-panel">
+<nav th:replace="~{fragments/layout :: portalNav}"></nav><h1 th:text="${invoice.title}"></h1>
+<p th:text="${invoice.storeName} + ' · ' + ${invoice.orderId}"></p><p class="multiline" th:text="${invoice.description}"></p>
+<p class="invoice-amount" th:text="${invoice.amount} + ' ед.'"></p><p><strong th:text="#{'invoice.status.' + ${invoice.status}}"></strong></p>
+<p>Создан: <time th:datetime="${invoice.createdAt}" th:text="${displayTime.format(invoice.createdAt)}"></time></p><p>Действует до: <time th:datetime="${invoice.expiresAt}" th:text="${displayTime.format(invoice.expiresAt)}"></time></p>
+<label for="checkout-url">Публичная ссылка</label><input id="checkout-url" class="checkout-link" readonly th:value="${invoice.checkoutUrl}"><p class="action-note">Ссылка позволяет просматривать этот счёт. Передавайте её только получателю.</p>
+<div class="invoice-actions"><button class="button" type="button" id="copy-checkout">Копировать ссылку</button><a class="button" th:href="${invoice.checkoutUrl}" target="_blank" rel="noopener noreferrer">Открыть checkout</a></div><p id="copy-result" role="status"></p>
+<th:block th:if="${invoice.status == 'OPEN'}"><h2>Обработка счёта</h2><p>Выберите результат обработки. Изменение статуса сохранится в истории.</p>
+<form th:action="@{'/app/invoices/' + ${invoice.id} + '/simulate'}" method="post" class="auth-form"><input type="hidden" name="version" th:value="${invoice.version}"><button class="button" name="outcome" value="PAID">Подтвердить операцию</button><button class="button" name="outcome" value="FAILED">Завершить с ошибкой</button></form>
+<form th:action="@{'/app/invoices/' + ${invoice.id} + '/cancel'}" method="post" class="auth-form"><input type="hidden" name="version" th:value="${invoice.version}"><button class="button" type="submit">Отменить счёт</button></form></th:block>
+<p th:if="${invoice.status == 'PENDING'}" data-auto-refresh>Обработка выполняется в фоне. <a th:href="@{'/app/invoices/' + ${invoice.id}}">Обновить состояние</a>.</p>
+<h2>История событий</h2><ol class="invoice-history"><li th:each="event : ${invoice.events}"><time th:datetime="${event.occurredAt}" th:text="${displayTime.format(event.occurredAt)}"></time> · <span th:text="#{'invoice.event.' + ${event.type}}"></span></li></ol>
+<a th:href="@{/app/invoices/new}">Создать новый счёт</a></section></main><footer th:replace="~{fragments/layout :: footer}"></footer><script th:src="@{/js/invoice.js}" defer></script></body></html>

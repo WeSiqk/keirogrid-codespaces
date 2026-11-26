@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(title)">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title th:text="${title} + ' · KeiroGrid'">KeiroGrid</title>
+  <link rel="stylesheet" th:href="@{/css/site.css}">
+  <link rel="stylesheet" th:href="@{/css/public.css}">
+  <link rel="stylesheet" th:href="@{/css/experience.css}">
+  <link rel="stylesheet" th:href="@{/css/design-refresh.css}">
+  <link rel="stylesheet" th:href="@{/css/grid-motion.css}">
+  <link rel="stylesheet" th:href="@{/css/page-transitions.css}">
+  <script th:src="@{/js/page-transitions.js}"></script>
+  <link rel="icon" type="image/svg+xml" th:href="@{/images/keiro-mark.svg}">
+  <script th:src="@{/js/public.js}" defer></script>
+  <script th:src="@{/js/grid-motion.js}" defer></script>
+</head>
+<body>
+<nav class="portal-nav" th:fragment="portalNav" th:aria-label="${currentUser != null and currentUser.role == 'ADMIN' ? 'Администрирование' : #messages.msg('auth.dashboard.title')}">
+  <div class="portal-nav-group" th:if="${currentUser != null and currentUser.role == 'ADMIN'}">
+    <span class="portal-nav-label">Управление</span>
+    <a th:href="@{/admin}">Обзор</a>
+    <a th:href="@{/admin/users}">Пользователи</a>
+    <a th:href="@{/admin/stores}">Магазины клиентов</a>
+    <a th:href="@{/admin/support}">Обращения клиентов</a>
+    <a th:href="@{/admin/audit}">Журнал аудита</a>
+    <a th:href="@{/admin/jobs}">Системные задания</a>
+  </div>
+  <div class="portal-nav-group" th:unless="${currentUser != null and currentUser.role == 'ADMIN'}">
+    <span class="portal-nav-label">Рабочее пространство</span>
+    <a th:href="@{/app}" th:text="#{auth.dashboard.title}"></a>
+    <a th:href="@{/app/stores}" th:text="#{store.title}"></a>
+    <a th:href="@{/app/invoices}">Счета</a>
+    <a th:href="@{/app/integration}">Интеграция</a>
+    <a th:href="@{/app/profile}" th:text="#{merchant.title}"></a>
+    <a th:href="@{/app/support}">Техподдержка</a>
+  </div>
+  <div class="portal-nav-group portal-account-nav">
+    <span class="portal-nav-label">Аккаунт</span>
+    <a th:href="@{/app/security}">Безопасность</a>
+    <a th:href="@{/app/security/mfa}">Двухфакторная защита</a>
+    <a th:href="@{/app/security/email}" th:text="#{email.change.title}"></a>
+    <a th:href="@{/app/security/sessions}" th:text="#{auth.sessions.title}"></a>
+    <form th:action="@{/auth/logout}" method="post" class="portal-signout"><button type="submit">Выйти</button></form>
+  </div>
+</nav>
+<header class="header" th:fragment="header">
+  <svg class="icon-sprite" width="0" height="0" aria-hidden="true" focusable="false"><defs>
+<symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+<symbol id="i-store" viewBox="0 0 24 24"><path d="M3 9l1.5-5h15L21 9"/><path d="M5 9v11h14V9"/><path d="M9 20v-6h6v6"/></symbol>
+<symbol id="i-doc" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></symbol>
+<symbol id="i-code" viewBox="0 0 24 24"><path d="M8 8l-4 4 4 4M16 8l4 4-4 4M14 5l-4 14"/></symbol>
+<symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></symbol>
+<symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+<symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></symbol>
+<symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+</defs></svg>
+  <a class="skip-link" href="#main-content" th:text="#{nav.skip}"></a>
+  <progress class="scroll-progress" max="100" value="0" aria-hidden="true"></progress>
+  <a class="brand" th:href="@{/}" aria-label="KeiroGrid — главная"><span class="brand-mark" aria-hidden="true">K</span>KeiroGrid</a>
+  <nav class="desktop-nav" th:aria-label="#{nav.primary}">
+    <a class="nav-link" th:href="@{/features}" th:text="#{nav.features}"></a>
+    <a class="nav-link" th:href="@{/security}" th:text="#{nav.security}"></a>
+    <a class="nav-link" th:href="@{/docs}" th:text="#{nav.docs}"></a>
+    <a class="nav-link" th:href="@{/faq}" th:text="#{nav.faq}"></a>
+  </nav>
+  
+  <div class="header-actions">
+    <a class="header-login" th:if="${currentUser == null}" th:href="@{/auth/login}" th:text="#{auth.title.login}"></a>
+    <a class="button header-register" th:if="${currentUser == null}" th:href="@{/auth/register}" th:text="#{home.register}"></a>
+    <a class="button header-register" th:if="${currentUser != null}" th:href="${currentUser.role == 'ADMIN' ? '/admin' : '/app'}" th:text="${currentUser.role == 'ADMIN' ? 'Админка' : #messages.msg('auth.dashboard.title')}"></a>
+  </div>
+  <details class="mobile-menu">
+    <summary th:aria-label="#{nav.menu}"><span class="hamburger" aria-hidden="true"><span></span><span></span><span></span></span></summary>
+    <div class="mobile-panel"><nav th:aria-label="#{nav.primary}">
+      <a th:href="@{/features}" th:text="#{nav.features}"></a>
+      <a th:href="@{/security}" th:text="#{nav.security}"></a>
+      <a th:href="@{/docs}" th:text="#{nav.docs}"></a>
+      <a th:href="@{/faq}" th:text="#{nav.faq}"></a>
+      <a th:href="@{/status}" th:text="#{nav.status}"></a>
+      <a th:href="@{/pricing}" th:text="#{nav.pricing}"></a>
+      <a th:href="@{/contacts}" th:text="#{nav.contacts}"></a>
+    </nav></div>
+  </details>
+</header>
+<footer class="footer site-footer" th:fragment="footer">
+  <div><a class="footer-brand" th:href="@{/}">KeiroGrid</a><p th:text="#{footer}"></p></div>
+  <nav th:aria-label="#{nav.secondary}">
+    <a th:href="@{/pricing}" th:text="#{nav.pricing}"></a>
+    <a th:href="@{/contacts}" th:text="#{nav.contacts}"></a>
+    <a th:href="@{/privacy}" th:text="#{nav.privacy}"></a>
+    <a th:href="@{/terms}" th:text="#{nav.terms}"></a>
+  </nav>
+</footer>
+</body>
+</html>

@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(#{error.title})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main id="main-content" class="main compact">
+  <p class="eyebrow mono" th:text="${status}">500</p>
+  <h1 th:text="#{error.title}"></h1>
+  <p class="lead" th:text="${#messages.msg(messageKey)}"></p>
+  <p class="muted mono" th:if="${requestId != null}"><span th:text="#{error.requestId}"></span>: <span th:text="${requestId}"></span></p>
+  <a class="button" th:href="@{/}" th:text="#{nav.home}"></a>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

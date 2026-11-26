@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(#{home.title})}"></head>
+<body class="motion-home">
+<header th:replace="~{fragments/layout :: header}"></header>
+<main id="main-content" class="site-main motion-main">
+  <section class="motion-hero" aria-labelledby="hero-title">
+    <div class="perspective-grid" aria-hidden="true"><div></div></div>
+    <div class="hero-copy">
+      <p class="eyebrow">Рабочее пространство для бизнеса</p>
+      <h1 id="hero-title" th:text="#{home.heading}">Все заказы.<br>Одна система.</h1>
+      <p class="lead" th:text="#{home.lead}">Магазины, счета и статусы — в одном потоке.</p>
+      <div class="hero-actions">
+        <a class="button hero-primary" th:href="@{/auth/register}">Открыть кабинет</a>
+        <a class="button button-secondary hero-scenario" href="#how-it-works">Посмотреть сценарий</a>
+      </div>
+      <p class="action-note">От первого счёта до полной истории заказа.</p>
+    </div>
+    <div class="product-stage" data-product-stage>
+      <div class="preview-notice preview-notice-payment" data-reveal aria-hidden="true"><span class="dot"><svg class="ico"><use href="#i-check"/></svg></span><span>Счёт оплачен<b>67.00 ед.</b></span></div>
+      <div class="preview-notice preview-notice-link" data-reveal aria-hidden="true"><span class="dot dot-blue"><svg class="ico"><use href="#i-doc"/></svg></span><span>Ссылка отправлена<b>ORDER-67</b></span></div>
+      <div class="invoice-preview motion-product" data-preview-state="PAID" aria-labelledby="preview-title">
+        <div class="product-topbar"><span class="product-brand"><span class="brand-mark" aria-hidden="true">K</span>KeiroGrid</span><span class="product-context">Рабочее пространство</span><span class="product-avatar" aria-hidden="true">N</span></div>
+        <div class="product-layout">
+          <nav class="product-sidebar" aria-label="Разделы примера кабинета"><span class="is-current"><svg class="ico" aria-hidden="true"><use href="#i-grid"/></svg> Обзор</span><span><svg class="ico" aria-hidden="true"><use href="#i-store"/></svg> Магазины</span><span><svg class="ico" aria-hidden="true"><use href="#i-doc"/></svg> Счета</span><span><svg class="ico" aria-hidden="true"><use href="#i-code"/></svg> Интеграция</span><span class="product-sidebar-bottom"><svg class="ico" aria-hidden="true"><use href="#i-sliders"/></svg> Настройки</span></nav>
+          <div class="product-content">
+            <div class="product-heading"><h2 id="preview-title">Ваш кабинет</h2><a class="button button-accent" th:href="@{/app/invoices/new}">Новый счёт</a></div>
+            <div class="product-metrics"><div><span>Всего счетов</span><strong>1</strong><small>в рабочем пространстве</small></div><div><span>Подтверждено</span><strong>67.00 <small>ед.</small></strong><small>по завершённым счетам</small></div><div><span>Магазины</span><strong>1</strong><small>активный магазин</small></div></div>
+            <div class="product-section-heading"><h3>Последние заказы</h3><span class="muted-label">Пример кабинета</span></div>
+            <div class="product-table-wrap"><table class="product-table"><thead><tr><th>№ заказа</th><th>Магазин</th><th>Статус</th><th>Сумма</th></tr></thead><tbody><tr><td>ORDER-67</td><td>Nord Studio</td><td><span class="preview-state"><span class="state-dot" aria-hidden="true"></span><span id="preview-state" aria-live="polite">Подтверждён</span></span></td><td>67.00 ед.</td></tr></tbody></table></div>
+            <div class="preview-switches" role="group" aria-label="Посмотреть состояния счёта"><button type="button" class="preview-switch" data-state="OPEN" data-label="Ожидает" aria-pressed="false">Ожидание</button><button type="button" class="preview-switch" data-state="PENDING" data-label="На проверке" aria-pressed="false">Проверка</button><button type="button" class="preview-switch" data-state="PAID" data-label="Подтверждён" aria-pressed="true">Подтверждение</button></div>
+          </div>
+          <aside class="product-history" aria-label="История примера заказа"><h3>История заказа</h3><p>ORDER-67</p><ol><li data-history-step="OPEN"><span class="history-node" aria-hidden="true"></span><strong>Создан</strong><small>Сегодня, 12:04</small></li><li data-history-step="PENDING"><span class="history-node" aria-hidden="true"></span><strong>На проверке</strong><small>Сегодня, 12:05</small></li><li data-history-step="PAID"><span class="history-node" aria-hidden="true"></span><strong>Подтверждён</strong><small>Сегодня, 12:06</small></li></ol></aside>
+        </div>
+      </div>
+      <svg class="flow-wire" viewBox="0 0 1200 90" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M50 0V35Q50 55 70 55H335Q360 55 380 68H820Q840 55 865 55H1130Q1150 55 1150 35V0"/>
+        <path class="flow-wire-light" pathLength="100" d="M50 0V35Q50 55 70 55H335Q360 55 380 68H820Q840 55 865 55H1130Q1150 55 1150 35V0"/>
+        <rect x="195" y="49" width="12" height="12" rx="2"/><rect x="594" y="62" width="12" height="12" rx="2"/><rect x="995" y="49" width="12" height="12" rx="2"/>
+      </svg>
+    </div>
+  </section>
+    <section class="ticker" aria-hidden="true"><div class="ticker-track"><span>Магазины</span><i></i><span>Счета</span><i></i><span>Статусы</span><i></i><span>История заказа</span><i></i><span>Двухфакторная защита</span><i></i><span>Публичные ссылки</span><i></i><span>Поддержка</span><i></i><span>Магазины</span><i></i><span>Счета</span><i></i><span>Статусы</span><i></i><span>История заказа</span><i></i><span>Двухфакторная защита</span><i></i><span>Публичные ссылки</span><i></i><span>Поддержка</span><i></i></div></section>
+  <section id="how-it-works" class="journey-section section-block" aria-labelledby="journey-title">
+    <div class="journey-heading" data-reveal>
+      <p class="eyebrow">Простой процесс</p>
+      <h2 id="journey-title">От ссылки<br>до результата.</h2>
+    </div>
+    <div class="journey-track" data-journey-track><div class="journey-progress" aria-hidden="true"></div><article class="journey-step" data-reveal><span class="step-index" aria-hidden="true">01</span><div><span class="step-symbol" aria-hidden="true"><svg class="ico" aria-hidden="true"><use href="#i-store"/></svg></span><h3>Магазин</h3><p>Добавьте название, описание и контакты. Для каждого проекта — своё пространство.</p><a class="text-link" th:href="@{/app/stores/new}">Добавить магазин</a></div></article><article class="journey-step" data-reveal><span class="step-index" aria-hidden="true">02</span><div><span class="step-symbol" aria-hidden="true"><svg class="ico" aria-hidden="true"><use href="#i-doc"/></svg></span><h3>Счёт</h3><p>Укажите сумму и номер заказа. Отправьте клиенту готовую ссылку удобным способом.</p><a class="text-link" th:href="@{/app/invoices/new}">Создать счёт</a></div></article><article class="journey-step" data-reveal><span class="step-index" aria-hidden="true">03</span><div><span class="step-symbol" aria-hidden="true"><svg class="ico" aria-hidden="true"><use href="#i-target"/></svg></span><h3>Статус</h3><p>Вся история перед глазами. Находите нужный заказ и отслеживайте каждый этап.</p><a class="text-link" th:href="@{/app/invoices}">Открыть счета</a></div></article></div>
+  </section>
+  <section class="landing-faq section-block" aria-labelledby="faq-title"><div class="section-heading" data-reveal><p class="eyebrow">Поможем разобраться</p><h2 id="faq-title">Хорошие вопросы.<br>Понятные ответы.</h2><a class="text-link" th:href="@{/faq}">Все вопросы</a></div><div class="faq-list" data-reveal><details class="faq-item"><summary>С чего начать работу?</summary><div class="faq-answer"><p>Создайте аккаунт и подтвердите email. Затем добавьте магазин и первый счёт.</p></div></details><details class="faq-item"><summary>Нужен ли клиенту аккаунт?</summary><div class="faq-answer"><p>Нет. По публичной ссылке клиент увидит свой счёт, сумму, описание заказа и актуальный статус.</p></div></details><details class="faq-item"><summary>Можно ли добавить несколько магазинов?</summary><div class="faq-answer"><p>В одном кабинете можно создать до пяти магазинов, включая архивные. Заказы каждого магазина удобно отбирать фильтром.</p></div></details><details class="faq-item"><summary>Где посмотреть историю заказа?</summary><div class="faq-answer"><p>Откройте карточку счёта. В ней собраны текущий статус, срок действия и последовательность событий.</p></div></details></div></section>
+  <section class="control-section section-block" aria-labelledby="control-title"><div class="section-heading" data-reveal><p class="eyebrow">Меньше переключений</p><h2 id="control-title">Всё важное.<br><span class="text-muted">На своём месте.</span></h2><p>Удобные инструменты для повседневной работы.</p></div><div class="control-bento"><article class="control-card control-stores" data-reveal><div class="mini-store"><span>N</span><div><strong>Nord Studio</strong><small>Магазин</small></div><span class="store-check" aria-hidden="true"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg></span></div><div class="mini-store"><span>K</span><div><strong>Ваш следующий проект</strong><small>Отдельные заказы. Общий кабинет.</small></div></div><h3>Разные магазины.<br>Один вход.</h3><p>До пяти магазинов с собственными названиями, контактами и историей заказов.</p></article><article class="control-card control-search" data-reveal><div class="visual-search"><svg class="ico" aria-hidden="true"><use href="#i-search"/></svg> ORDER-67</div><div class="visual-tags"><span>Все магазины</span><span>Подтверждён</span><span>По дате</span></div><h3>Нужный заказ.<br>Без долгих поисков.</h3><p>Фильтруйте счета по магазину, номеру, дате и статусу.</p></article><article class="control-card control-security" data-reveal><div class="security-orbit" aria-hidden="true"><span><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg></span></div><div><h3>Доступ под контролем.</h3><p>Подтверждение email, двухфакторная защита и управление активными сессиями.</p><a class="text-link" th:href="@{/security}">О безопасности</a></div></article></div></section>
+  <section class="motion-cta" aria-labelledby="cta-title" data-reveal><div class="cta-grid" aria-hidden="true"></div><p class="eyebrow">Соберите работу в одном месте</p><h2 id="cta-title">Больше порядка.<br>Больше времени.</h2><a class="button" th:href="@{/auth/register}">Создать аккаунт</a><p>Ваш следующий заказ начинается здесь.</p></section>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>
